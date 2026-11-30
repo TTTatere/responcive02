@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -26,6 +27,7 @@ a {
     color: inherit;
 }
 
+/* ヘッダー */
 
 .header {
     position: fixed;
@@ -71,37 +73,44 @@ a {
     color: #fff;
 }
 
+/* ホーム画面 */
 
 .hero {
     position: relative;
     width: 100%;
-    height: 100vh;
+    height: calc(100vh - 90px);
+    min-height: 600px;
+    overflow: hidden;
+    background: #f7f7f7;
+}
+
+#character-cloud {
+    position: absolute;
+    inset: 0;
     overflow: hidden;
 }
 
-.slider {
+.floating-character {
     position: absolute;
-    width: 100%;
-    height: 100%;
+    display: block;
+    object-fit: contain;
+    opacity: 0;
+    animation: characterAppear 0.8s ease forwards,
+               floatCharacter 5s ease-in-out infinite;
+    transition: filter 0.3s;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.08));
 }
 
-.slide-track {
-    display: flex;
-    width: max-content;
-    animation: scroll 40s linear infinite;
+.floating-character:hover {
+    filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.15));
+    z-index: 5;
 }
 
-.slide-track img {
-    width: 350px;
-    height: 100vh;
-    object-fit: cover;
-    filter: brightness(1.15) saturate(0.6);
-}
-
-.overlay {
+.hero-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(247, 247, 247, 0.45);
+    pointer-events: none;
 }
 
 .hero-text {
@@ -113,39 +122,26 @@ a {
     justify-content: center;
     align-items: center;
     text-align: center;
+    padding: 30px;
+    pointer-events: none;
 }
 
 .hero-text h1 {
-    font-size: 64px;
+    font-size: clamp(32px, 5vw, 64px);
     margin-bottom: 20px;
 }
 
 .hero-text p {
-    font-size: 22px;
+    font-size: clamp(14px, 2vw, 22px);
     color: #555;
     margin-bottom: 35px;
 }
 
-@keyframes scroll {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-50%);
-    }
+.hero-text .buttons {
+    pointer-events: auto;
 }
 
-
-.buttons {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 50px;
-}
-
-.buttons a {
+.hero-text .buttons a {
     background: white;
     padding: 16px 40px;
     border-radius: 50px;
@@ -155,31 +151,33 @@ a {
     transition: 0.3s;
 }
 
-.buttons a:hover {
+.hero-text .buttons a:hover {
     background: #333;
     color: #fff;
     transform: translateY(-5px);
 }
 
-.buttons button {
-    padding: 14px 32px;
-    border: none;
-    border-radius: 50px;
-    background: white;
-    color: #333;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-    transition: 0.3s;
+@keyframes characterAppear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 0.95;
+    }
 }
 
-.buttons button:hover {
-    background: #333;
-    color: white;
-    transform: translateY(-3px);
+@keyframes floatCharacter {
+    0%, 100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -10px;
+    }
 }
 
+/* ギャラリー */
 
 .gallery-title {
     text-align: center;
@@ -195,7 +193,6 @@ a {
     color: #666;
     font-size: 18px;
 }
-
 
 #gallery {
     width: 90%;
@@ -243,11 +240,9 @@ a {
     color: #666;
 }
 
-
 .hide {
     display: none !important;
 }
-
 
 @keyframes fadeUp {
     from {
@@ -261,6 +256,7 @@ a {
     }
 }
 
+/* モーダル */
 
 .modal {
     position: fixed;
@@ -274,11 +270,9 @@ a {
     overflow-y: auto;
 }
 
-
 .modal.show {
     display: flex;
 }
-
 
 .modal-content {
     position: relative;
@@ -292,7 +286,6 @@ a {
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
-
 
 .modal-images {
     display: flex;
@@ -313,7 +306,6 @@ a {
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
 }
 
-
 .map-container {
     display: block;
     width: 100%;
@@ -330,7 +322,6 @@ a {
     height: 100%;
     border: 0;
 }
-
 
 .modal-close {
     position: absolute;
@@ -357,6 +348,7 @@ a {
 }
 
 /* サイトについて */
+
 .about {
     width: 90%;
     max-width: 1100px;
@@ -399,6 +391,7 @@ a {
 }
 
 /* サイトについての画像一覧 */
+
 .about-gallery {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -434,6 +427,7 @@ a {
 }
 
 /* フッター */
+
 footer {
     margin-top: 80px;
     background: #333;
@@ -448,6 +442,7 @@ footer p {
 }
 
 /* スクロールバー */
+
 ::-webkit-scrollbar {
     width: 10px;
 }
@@ -466,6 +461,7 @@ footer p {
 }
 
 /* タブレット対応 */
+
 @media (max-width: 900px) {
     .header {
         padding: 20px;
@@ -481,6 +477,10 @@ footer p {
     .nav {
         flex-wrap: wrap;
         justify-content: center;
+    }
+
+    .hero {
+        min-height: 550px;
     }
 
     .hero-text h1 {
@@ -506,17 +506,15 @@ footer p {
 }
 
 /* スマートフォン対応 */
+
 @media (max-width: 600px) {
     body {
         padding-top: 130px;
     }
 
     .hero {
-        height: 80vh;
-    }
-
-    .slide-track img {
-        width: 240px;
+        height: calc(100vh - 130px);
+        min-height: 500px;
     }
 
     .hero-text h1 {
@@ -525,6 +523,10 @@ footer p {
 
     .hero-text p {
         font-size: 16px;
+    }
+
+    .floating-character {
+        opacity: 0.65;
     }
 
     .gallery-title h1 {
@@ -550,6 +552,7 @@ footer p {
     }
 
     /* モーダル */
+
     .modal {
         padding: 12px;
         align-items: flex-start;
