@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>サイト紹介</title>
+    <title>まちなかキャラクター</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -18,54 +18,35 @@
     </a>
 
     <nav class="nav">
-        <a href="index.html" class="nav-link">ホーム</a>
+        <a href="index.html" class="nav-link active">ホーム</a>
         <a href="gallery.html" class="nav-link">ギャラリー</a>
-        <a href="about.html" class="nav-link active">サイトについて</a>
+        <a href="about.html" class="nav-link">サイトについて</a>
     </nav>
 
 </header>
 
-<main class="about">
+<main>
 
-    <section class="about-title">
-        <h1>このサイトについて</h1>
+    <section class="hero">
 
-        <p>
-            このサイトでは、個人や中小企業の企業キャラクターに着目し、
-            まちなかで見つけたキャラクターを画像で紹介しています。
-        </p>
+        <div id="character-cloud"></div>
 
-        <p>
-            掲載したキャラクターを、住宅街や都市部などの区分に分けて紹介しています。
-        </p>
-    </section>
+        <div class="hero-overlay"></div>
 
-    <section class="about-gallery">
+        <div class="hero-text">
 
-        <div class="about-card">
-            <img src="images/katumidojo.jpg" alt="黒石塾">
-            <h2>黒石塾</h2>
-            <p>地域の道場で見つけたキャラクター</p>
+            <h1>キャラクターと巡る九州</h1>
+
+            <p>
+                九州の街を歩くように、地域企業のキャラクターと出会える図鑑。
+            </p>
+
+            <div class="buttons">
+                <a href="gallery.html">キャラクターを見る</a>
+                <a href="about.html">サイトについて</a>
+            </div>
+
         </div>
-
-        <div class="about-card">
-            <img src="images/houseclub.jpg" alt="ハウス倶楽部">
-            <h2>ハウス倶楽部</h2>
-            <p>企業のイメージを伝えるキャラクター</p>
-        </div>
-
-        <div class="about-card">
-            <img src="images/kimurasyonika.jpg" alt="きむら小児科">
-            <h2>きむら小児科</h2>
-            <p>医療機関で見つけたキャラクター</p>
-        </div>
-
-        <div class="about-card">
-            <img src="images/tomi.jpg" alt="たこ焼 とみ">
-            <h2>たこ焼 とみ</h2>
-            <p>地域のお店で見つけたキャラクター</p>
-        </div>
-
 
     </section>
 
@@ -73,6 +54,8 @@
 
 <footer>
 </footer>
+
+<script src="home-character.js"></script>
 
 </body>
 </html>
