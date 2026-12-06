@@ -1,108 +1,146 @@
 
 document.addEventListener("DOMContentLoaded", () => {
     const gallery = document.getElementById("gallery");
+    const pagination = document.getElementById("pagination");
+    const filterButtons = document.querySelectorAll(".filter-button");
+
     const modal = document.getElementById("modal");
     const modalImg = document.getElementById("modalImg");
     const modalImg2 = document.getElementById("modalImg2");
     const mapContainer = document.getElementById("mapContainer");
     const googleMap = document.getElementById("googleMap");
     const modalClose = document.getElementById("modalClose");
-    const pagination = document.getElementById("pagination");
-    const filterButtons = document.querySelectorAll(".filter-btn");
 
-    if (!gallery) return;
+    if (!gallery || !pagination || !modal || !modalImg || !modalImg2 ||
+        !mapContainer || !googleMap || !modalClose) {
+        console.error("必要なHTML要素が見つかりません");
+        return;
+    }
 
     const cards = Array.from(gallery.querySelectorAll(".card"));
-    const itemsPerPage = 4;
+    const regionSections = Array.from(gallery.querySelectorAll(".region-section"));
 
-    let currentCategory = "all";
+    const itemsPerPage = 4;
+    let currentFilter = "all";
     let currentPage = 1;
 
     function getFilteredCards() {
-        return cards.filter(card =>
-            currentCategory === "all" ||
-            card.classList.contains(currentCategory)
-        );
+        if (currentFilter === "all") {
+            return cards;
+        }
+
+        return cards.filter(card => card.classList.contains(currentFilter));
     }
 
-    function renderGallery() {
+    function showGallery() {
         const filteredCards = getFilteredCards();
         const totalPages = Math.ceil(filteredCards.length / itemsPerPage);
 
-        currentPage = Math.min(currentPage, Math.max(totalPages, 1));
+        if (currentPage > totalPages) {
+            currentPage = Math.max(1, totalPages);
+        }
 
-        const start = (currentPage - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const visibleCards = filteredCards.slice(startIndex, endIndex);
 
-        cards.forEach(card => card.classList.add("hide"));
-
-        filteredCards.slice(start, end).forEach(card => {
-            card.classList.remove("hide");
+        cards.forEach(card => {
+            card.classList.add("page-hidden");
         });
 
-        renderPagination(totalPages);
+        visibleCards.forEach(card => {
+            card.classList.remove("page-hidden");
+        });
+
+        regionSections.forEach(section => {
+            const hasVisibleCard = Array.from(section.querySelectorAll(".card"))
+                .some(card => !card.classList.contains("page-hidden"));
+
+            section.classList.toggle("section-hidden", !hasVisibleCard);
+        });
+
+        createPagination(totalPages);
     }
 
-    function renderPagination(totalPages) {
-        if (!pagination) return;
-
+    function createPagination(totalPages) {
         pagination.innerHTML = "";
 
-        if (totalPages <= 1) return;
-
-        function createButton(label, page, disabled = false, active = false) {
-            const button = document.createElement("button");
-            button.textContent = label;
-            button.disabled = disabled;
-
-            if (active) button.classList.add("active");
-
-            button.addEventListener("click", () => {
-                currentPage = page;
-                renderGallery();
-            });
-
-            pagination.appendChild(button);
+        if (totalPages <= 1) {
+            return;
         }
 
-        createButton("前へ", currentPage - 1, currentPage === 1);
+        const prevButton = document.createElement("button");
+        prevButton.type = "button";
+        prevButton.textContent = "前へ";
+        prevButton.className = "page-button";
+        prevButton.disabled = currentPage === 1;
+        prevButton.addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                showGallery();
+            }
+        });
+        pagination.appendChild(prevButton);
 
         for (let page = 1; page <= totalPages; page++) {
-            createButton(
-                String(page),
-                page,
-                false,
-                page === currentPage
-            );
+            const pageButton = document.createElement("button");
+            pageButton.type = "button";
+            pageButton.textContent = page;
+            pageButton.className = "page-button";
+
+            if (page === currentPage) {
+                pageButton.classList.add("active");
+                pageButton.setAttribute("aria-current", "page");
+            }
+
+            pageButton.addEventListener("click", () => {
+                currentPage = page;
+                showGallery();
+            });
+
+            pagination.appendChild(pageButton);
         }
 
-        createButton("次へ", currentPage + 1, currentPage === totalPages);
+        const nextButton = document.createElement("button");
+        nextButton.type = "button";
+        nextButton.textContent = "次へ";
+        nextButton.className = "page-button";
+        nextButton.disabled = currentPage === totalPages;
+        nextButton.addEventListener("click", () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                showGallery();
+            }
+        });
+        pagination.appendChild(nextButton);
     }
 
-    function filterGallery(category) {
-        currentCategory = category;
+    function changeFilter(filter) {
+        currentFilter = filter;
         currentPage = 1;
 
         filterButtons.forEach(button => {
-            button.classList.toggle(
-                "active",
-                button.dataset.category === category
-            );
+            const isActive = button.dataset.filter === filter;
+            button.classList.toggle("active", isActive);
         });
 
-        renderGallery();
+        showGallery();
     }
 
     filterButtons.forEach(button => {
         button.addEventListener("click", () => {
-            filterGallery(button.dataset.category);
+            changeFilter(button.dataset.filter);
         });
     });
 
-    window.filterGallery = filterGallery;
+    window.filterGallery = function (category) {
+        changeFilter(category);
+    };
 
     function isValidImage(img) {
-        const src = img?.getAttribute("src");
+        if (!img) return false;
+
+        const src = img.getAttribute("src");
 
         return Boolean(
             src &&
@@ -113,9 +151,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openModal(img) {
-        if (!modal || !modalImg || !modalImg2 ||
-            !mapContainer || !googleMap) return;
-
         modalImg.src = img.src;
         modalImg.alt = img.alt || "選択した店舗の画像";
         modalImg.style.display = "block";
@@ -143,17 +178,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const lng = img.dataset.lng;
 
         if (
-            lat &&
-            lng &&
+            lat && lng &&
             lat.trim() !== "" &&
             lng.trim() !== "" &&
             Number.isFinite(Number(lat)) &&
             Number.isFinite(Number(lng))
         ) {
             googleMap.src =
-                `https://maps.google.com/maps?q=${encodeURIComponent(
-                    lat + "," + lng
-                )}&z=16&output=embed`;
+                `https://maps.google.com/maps?q=${encodeURIComponent(lat + "," + lng)}&z=16&output=embed`;
 
             mapContainer.style.display = "block";
         } else {
@@ -166,61 +198,54 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function closeModal() {
-        if (!modal) return;
-
         modal.classList.remove("show");
         document.body.style.overflow = "";
 
-        if (modalImg) {
-            modalImg.removeAttribute("src");
-            modalImg.alt = "";
-            modalImg.style.display = "block";
-        }
+        modalImg.removeAttribute("src");
+        modalImg.alt = "";
+        modalImg.style.display = "block";
 
-        if (modalImg2) {
-            modalImg2.removeAttribute("src");
-            modalImg2.alt = "";
-            modalImg2.style.display = "none";
-            modalImg2.onerror = null;
-        }
+        modalImg2.removeAttribute("src");
+        modalImg2.alt = "";
+        modalImg2.style.display = "none";
+        modalImg2.onerror = null;
 
-        if (googleMap) googleMap.removeAttribute("src");
-        if (mapContainer) mapContainer.style.display = "none";
+        googleMap.removeAttribute("src");
+        mapContainer.style.display = "none";
     }
 
     gallery.addEventListener("click", event => {
         const img = event.target.closest(".card img");
 
-        if (!img || !isValidImage(img)) return;
+        if (!img || !isValidImage(img)) {
+            return;
+        }
 
-        const card = img.closest(".card");
+        const clickedCard = img.closest(".card");
 
-        if (!card || card.classList.contains("hide")) return;
+        if (!clickedCard || clickedCard.classList.contains("page-hidden")) {
+            return;
+        }
 
         openModal(img);
     });
 
-    if (modalClose) {
-        modalClose.addEventListener("click", event => {
-            event.stopPropagation();
-            closeModal();
-        });
-    }
+    modalClose.addEventListener("click", event => {
+        event.stopPropagation();
+        closeModal();
+    });
 
-    if (modal) {
-        modal.addEventListener("click", event => {
-            if (event.target === modal) closeModal();
-        });
-    }
-
-    document.addEventListener("keydown", event => {
-        if (
-            event.key === "Escape" &&
-            modal?.classList.contains("show")
-        ) {
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
             closeModal();
         }
     });
 
-    renderGallery();
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && modal.classList.contains("show")) {
+            closeModal();
+        }
+    });
+
+    showGallery();
 });
