@@ -265,48 +265,11 @@ a {
     color: #666;
 }
 
-/* ページ送りで非表示にする要素 */
+/* 絞り込み時の非表示設定 */
 
-.page-hidden,
+.hide,
 .section-hidden {
     display: none !important;
-}
-
-/* ページ送り */
-
-.pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 45px auto 70px;
-    padding: 0 15px;
-}
-
-.page-button {
-    min-width: 42px;
-    height: 42px;
-    padding: 0 14px;
-    border: 1px solid #333;
-    border-radius: 8px;
-    background: #fff;
-    color: #333;
-    font-family: inherit;
-    font-size: 15px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.page-button:hover:not(:disabled),
-.page-button.active {
-    background: #333;
-    color: #fff;
-}
-
-.page-button:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
 }
 
 /* モーダル */
@@ -607,18 +570,6 @@ footer {
     .card p {
         font-size: 13px;
         margin: 0 12px 15px;
-    }
-
-    .pagination {
-        gap: 7px;
-        margin: 35px auto 50px;
-    }
-
-    .page-button {
-        min-width: 36px;
-        height: 38px;
-        padding: 0 10px;
-        font-size: 13px;
     }
 
     .modal {
