@@ -46,8 +46,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.filterGallery = changeFilter;
 
     function isValidImage(img) {
-        if (!img) return false;
-
         const src = img.getAttribute("src");
 
         return Boolean(
@@ -65,21 +63,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const secondImage = img.dataset.secondImage;
 
-        if (secondImage && secondImage.trim() !== "") {
-            modalImg2.src = secondImage;
-            modalImg2.alt = (img.alt || "店舗") + "の別画像";
-            modalImg2.style.display = "block";
+        modalImg2.onerror = null;
+        modalImg2.removeAttribute("src");
+        modalImg2.style.display = "none";
 
+        if (secondImage && secondImage.trim() !== "") {
             modalImg2.onerror = () => {
                 modalImg2.removeAttribute("src");
                 modalImg2.alt = "";
                 modalImg2.style.display = "none";
             };
-        } else {
-            modalImg2.removeAttribute("src");
-            modalImg2.alt = "";
-            modalImg2.style.display = "none";
-            modalImg2.onerror = null;
+
+            modalImg2.src = secondImage;
+            modalImg2.alt = (img.alt || "店舗") + "の別画像";
+            modalImg2.style.display = "block";
         }
 
         const lat = img.dataset.lat;
@@ -111,7 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         modalImg.removeAttribute("src");
         modalImg.alt = "";
-        modalImg.style.display = "block";
 
         modalImg2.removeAttribute("src");
         modalImg2.alt = "";
