@@ -1,7 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", () => {
     const gallery = document.getElementById("gallery");
-    const pagination = document.getElementById("pagination");
     const filterButtons = document.querySelectorAll(".filter-button");
 
     const modal = document.getElementById("modal");
@@ -11,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const googleMap = document.getElementById("googleMap");
     const modalClose = document.getElementById("modalClose");
 
-    if (!gallery || !pagination || !modal || !modalImg || !modalImg2 ||
+    if (!gallery || !modal || !modalImg || !modalImg2 ||
         !mapContainer || !googleMap || !modalClose) {
         console.error("必要なHTML要素が見つかりません");
         return;
@@ -20,111 +19,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const cards = Array.from(gallery.querySelectorAll(".card"));
     const regionSections = Array.from(gallery.querySelectorAll(".region-section"));
 
-    const itemsPerPage = 4;
-    let currentFilter = "all";
-    let currentPage = 1;
-
-    function getFilteredCards() {
-        if (currentFilter === "all") {
-            return cards;
-        }
-
-        return cards.filter(card => card.classList.contains(currentFilter));
-    }
-
-    function showGallery() {
-        const filteredCards = getFilteredCards();
-        const totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-        if (currentPage > totalPages) {
-            currentPage = Math.max(1, totalPages);
-        }
-
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = startIndex + itemsPerPage;
-        const visibleCards = filteredCards.slice(startIndex, endIndex);
-
-        cards.forEach(card => {
-            card.classList.add("page-hidden");
+    function changeFilter(filter) {
+        filterButtons.forEach(button => {
+            button.classList.toggle("active", button.dataset.filter === filter);
         });
 
-        visibleCards.forEach(card => {
-            card.classList.remove("page-hidden");
+        cards.forEach(card => {
+            const shouldShow =
+                filter === "all" || card.classList.contains(filter);
+
+            card.classList.toggle("hide", !shouldShow);
         });
 
         regionSections.forEach(section => {
-            const hasVisibleCard = Array.from(section.querySelectorAll(".card"))
-                .some(card => !card.classList.contains("page-hidden"));
-
-            section.classList.toggle("section-hidden", !hasVisibleCard);
+            const visibleCards = section.querySelectorAll(".card:not(.hide)");
+            section.classList.toggle("section-hidden", visibleCards.length === 0);
         });
-
-        createPagination(totalPages);
-    }
-
-    function createPagination(totalPages) {
-        pagination.innerHTML = "";
-
-        if (totalPages <= 1) {
-            return;
-        }
-
-        const prevButton = document.createElement("button");
-        prevButton.type = "button";
-        prevButton.textContent = "前へ";
-        prevButton.className = "page-button";
-        prevButton.disabled = currentPage === 1;
-        prevButton.addEventListener("click", () => {
-            if (currentPage > 1) {
-                currentPage--;
-                showGallery();
-            }
-        });
-        pagination.appendChild(prevButton);
-
-        for (let page = 1; page <= totalPages; page++) {
-            const pageButton = document.createElement("button");
-            pageButton.type = "button";
-            pageButton.textContent = page;
-            pageButton.className = "page-button";
-
-            if (page === currentPage) {
-                pageButton.classList.add("active");
-                pageButton.setAttribute("aria-current", "page");
-            }
-
-            pageButton.addEventListener("click", () => {
-                currentPage = page;
-                showGallery();
-            });
-
-            pagination.appendChild(pageButton);
-        }
-
-        const nextButton = document.createElement("button");
-        nextButton.type = "button";
-        nextButton.textContent = "次へ";
-        nextButton.className = "page-button";
-        nextButton.disabled = currentPage === totalPages;
-        nextButton.addEventListener("click", () => {
-            if (currentPage < totalPages) {
-                currentPage++;
-                showGallery();
-            }
-        });
-        pagination.appendChild(nextButton);
-    }
-
-    function changeFilter(filter) {
-        currentFilter = filter;
-        currentPage = 1;
-
-        filterButtons.forEach(button => {
-            const isActive = button.dataset.filter === filter;
-            button.classList.toggle("active", isActive);
-        });
-
-        showGallery();
     }
 
     filterButtons.forEach(button => {
@@ -133,9 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    window.filterGallery = function (category) {
-        changeFilter(category);
-    };
+    window.filterGallery = changeFilter;
 
     function isValidImage(img) {
         if (!img) return false;
@@ -217,15 +125,11 @@ document.addEventListener("DOMContentLoaded", () => {
     gallery.addEventListener("click", event => {
         const img = event.target.closest(".card img");
 
-        if (!img || !isValidImage(img)) {
-            return;
-        }
+        if (!img || !isValidImage(img)) return;
 
         const clickedCard = img.closest(".card");
 
-        if (!clickedCard || clickedCard.classList.contains("page-hidden")) {
-            return;
-        }
+        if (!clickedCard || clickedCard.classList.contains("hide")) return;
 
         openModal(img);
     });
@@ -247,5 +151,5 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    showGallery();
+    changeFilter("all");
 });
