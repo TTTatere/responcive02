@@ -49,19 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    gallery.addEventListener("click", event => {
-        const img = event.target.closest("img");
-
-        if (!img || !isValidImage(img)) {
-            return;
-        }
-
-        const clickedCard = img.closest(".card");
-
-        if (!clickedCard || clickedCard.classList.contains("hide")) {
-            return;
-        }
-
+    function openModal(img) {
         modalImg.src = img.src;
         modalImg.alt = img.alt || "選択した店舗の画像";
         modalImg.style.display = "block";
@@ -89,10 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const lat = img.dataset.lat;
         const lng = img.dataset.lng;
 
-        console.log("撮影場所");
-        console.log("緯度:", lat);
-        console.log("経度:", lng);
-
         if (
             lat &&
             lng &&
@@ -110,13 +94,11 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             googleMap.removeAttribute("src");
             mapContainer.style.display = "none";
-
-            console.warn("この店舗には緯度・経度が登録されていません");
         }
 
         modal.classList.add("show");
         document.body.style.overflow = "hidden";
-    });
+    }
 
     function closeModal() {
         modal.classList.remove("show");
@@ -132,8 +114,24 @@ document.addEventListener("DOMContentLoaded", () => {
         modalImg2.onerror = null;
 
         googleMap.removeAttribute("src");
-        mapContainer.style.display = "block";
+        mapContainer.style.display = "none";
     }
+
+    gallery.addEventListener("click", event => {
+        const img = event.target.closest(".card img");
+
+        if (!img || !isValidImage(img)) {
+            return;
+        }
+
+        const clickedCard = img.closest(".card");
+
+        if (!clickedCard || clickedCard.classList.contains("hide")) {
+            return;
+        }
+
+        openModal(img);
+    });
 
     modalClose.addEventListener("click", event => {
         event.stopPropagation();
