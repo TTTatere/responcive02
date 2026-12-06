@@ -2,19 +2,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     console.log("JS読み込み成功");
 
-    window.filterGallery = function (category) {
-        document.querySelectorAll("#gallery .card").forEach(card => {
-            if (
-                category === "all" ||
-                card.classList.contains(category)
-            ) {
-                card.classList.remove("hide");
-            } else {
-                card.classList.add("hide");
-            }
-        });
-    };
-
     const gallery = document.getElementById("gallery");
     const modal = document.getElementById("modal");
     const modalImg = document.getElementById("modalImg");
@@ -22,19 +9,122 @@ document.addEventListener("DOMContentLoaded", () => {
     const mapContainer = document.getElementById("mapContainer");
     const googleMap = document.getElementById("googleMap");
     const modalClose = document.getElementById("modalClose");
+    const pagination = document.getElementById("pagination");
+    const filterButtons = document.querySelectorAll(".filter-btn");
 
-    if (
-        !gallery ||
-        !modal ||
-        !modalImg ||
-        !modalImg2 ||
-        !mapContainer ||
-        !googleMap ||
-        !modalClose
-    ) {
-        console.error("モーダル関連の要素が見つかりません");
+    if (!gallery) {
+        console.error("ギャラリーが見つかりません");
         return;
     }
+
+    const cards = Array.from(gallery.querySelectorAll(".card"));
+    const itemsPerPage = 4;
+
+    let currentCategory = "all";
+    let currentPage = 1;
+
+    function getFilteredCards() {
+        return cards.filter(card => {
+            return currentCategory === "all" ||
+                card.classList.contains(currentCategory);
+        });
+    }
+
+    function renderGallery() {
+        const filteredCards = getFilteredCards();
+        const totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+        if (totalPages === 0) {
+            currentPage = 1;
+        } else if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        cards.forEach(card => {
+            card.classList.add("hide");
+        });
+
+        filteredCards.slice(start, end).forEach(card => {
+            card.classList.remove("hide");
+        });
+
+        renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+        if (!pagination) return;
+
+        pagination.innerHTML = "";
+
+        if (totalPages <= 1) return;
+
+        const prevButton = document.createElement("button");
+        prevButton.textContent = "前へ";
+        prevButton.disabled = currentPage === 1;
+
+        prevButton.addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderGallery();
+            }
+        });
+
+        pagination.appendChild(prevButton);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const pageButton = document.createElement("button");
+            pageButton.textContent = i;
+
+            if (i === currentPage) {
+                pageButton.classList.add("active");
+            }
+
+            pageButton.addEventListener("click", () => {
+                currentPage = i;
+                renderGallery();
+            });
+
+            pagination.appendChild(pageButton);
+        }
+
+        const nextButton = document.createElement("button");
+        nextButton.textContent = "次へ";
+        nextButton.disabled = currentPage === totalPages;
+
+        nextButton.addEventListener("click", () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderGallery();
+            }
+        });
+
+        pagination.appendChild(nextButton);
+    }
+
+    function filterGallery(category) {
+        currentCategory = category;
+        currentPage = 1;
+
+        filterButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.category === category
+            );
+        });
+
+        renderGallery();
+    }
+
+    filterButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            filterGallery(button.dataset.category);
+        });
+    });
+
+    window.filterGallery = filterGallery;
 
     function isValidImage(img) {
         if (!img) return false;
@@ -50,6 +140,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openModal(img) {
+        if (!modal || !modalImg || !modalImg2 ||
+            !mapContainer || !googleMap) return;
+
         modalImg.src = img.src;
         modalImg.alt = img.alt || "選択した店舗の画像";
         modalImg.style.display = "block";
@@ -101,28 +194,37 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function closeModal() {
+        if (!modal) return;
+
         modal.classList.remove("show");
         document.body.style.overflow = "";
 
-        modalImg.removeAttribute("src");
-        modalImg.alt = "";
-        modalImg.style.display = "block";
+        if (modalImg) {
+            modalImg.removeAttribute("src");
+            modalImg.alt = "";
+            modalImg.style.display = "block";
+        }
 
-        modalImg2.removeAttribute("src");
-        modalImg2.alt = "";
-        modalImg2.style.display = "none";
-        modalImg2.onerror = null;
+        if (modalImg2) {
+            modalImg2.removeAttribute("src");
+            modalImg2.alt = "";
+            modalImg2.style.display = "none";
+            modalImg2.onerror = null;
+        }
 
-        googleMap.removeAttribute("src");
-        mapContainer.style.display = "none";
+        if (googleMap) {
+            googleMap.removeAttribute("src");
+        }
+
+        if (mapContainer) {
+            mapContainer.style.display = "none";
+        }
     }
 
     gallery.addEventListener("click", event => {
         const img = event.target.closest(".card img");
 
-        if (!img || !isValidImage(img)) {
-            return;
-        }
+        if (!img || !isValidImage(img)) return;
 
         const clickedCard = img.closest(".card");
 
@@ -133,23 +235,30 @@ document.addEventListener("DOMContentLoaded", () => {
         openModal(img);
     });
 
-    modalClose.addEventListener("click", event => {
-        event.stopPropagation();
-        closeModal();
-    });
-
-    modal.addEventListener("click", event => {
-        if (event.target === modal) {
+    if (modalClose) {
+        modalClose.addEventListener("click", event => {
+            event.stopPropagation();
             closeModal();
-        }
-    });
+        });
+    }
+
+    if (modal) {
+        modal.addEventListener("click", event => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+    }
 
     document.addEventListener("keydown", event => {
         if (
             event.key === "Escape" &&
+            modal &&
             modal.classList.contains("show")
         ) {
             closeModal();
         }
     });
+
+    renderGallery();
 });
