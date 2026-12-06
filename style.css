@@ -103,6 +103,7 @@ a {
     0%, 100% {
         transform: translateY(0);
     }
+
     50% {
         transform: translateY(-15px);
     }
@@ -198,12 +199,15 @@ a {
 /* ギャラリー全体 */
 
 #gallery {
+    display: block;
     width: 90%;
     max-width: 1300px;
     margin: 0 auto;
 }
 
 .region-section {
+    display: block;
+    width: 100%;
     margin-bottom: 45px;
 }
 
@@ -215,15 +219,20 @@ a {
     border-bottom: 2px solid #333;
 }
 
+/* カードを横4列に配置 */
+
 .gallery-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 30px;
+    width: 100%;
+    align-items: start;
 }
 
-/* カード */
-
 .card {
+    display: block;
+    min-width: 0;
+    width: 100%;
     background: #fff;
     border-radius: 20px;
     overflow: hidden;
@@ -255,6 +264,8 @@ a {
     font-size: 15px;
     color: #666;
 }
+
+/* ページ送りで非表示にする要素 */
 
 .page-hidden,
 .section-hidden {
