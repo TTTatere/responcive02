@@ -1,435 +1,264 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+document.addEventListener("DOMContentLoaded", () => {
+    console.log("JS読み込み成功");
 
-body {
-    font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-    color: #333;
-    background-color: #fff;
-    line-height: 1.7;
-}
+    const gallery = document.getElementById("gallery");
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modalImg");
+    const modalImg2 = document.getElementById("modalImg2");
+    const mapContainer = document.getElementById("mapContainer");
+    const googleMap = document.getElementById("googleMap");
+    const modalClose = document.getElementById("modalClose");
+    const pagination = document.getElementById("pagination");
+    const filterButtons = document.querySelectorAll(".filter-btn");
 
-.header {
-    width: 100%;
-    height: 90px;
-    padding: 0 6%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background-color: #fff;
-    border-bottom: 1px solid #eee;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.logo {
-    color: #333;
-    font-size: 23px;
-    font-weight: bold;
-    text-decoration: none;
-    letter-spacing: 1px;
-}
-
-.nav {
-    display: flex;
-    align-items: center;
-    gap: 35px;
-}
-
-.nav-link {
-    color: #555;
-    font-size: 15px;
-    text-decoration: none;
-    padding: 8px 0;
-    transition: color 0.3s;
-}
-
-.nav-link:hover,
-.nav-link.active {
-    color: #b85b5b;
-}
-
-.nav-link.active {
-    border-bottom: 2px solid #b85b5b;
-}
-
-main {
-    min-height: 70vh;
-}
-
-
-.gallery-title {
-    max-width: 1200px;
-    margin: 55px auto 0;
-    padding: 0 24px;
-}
-
-.gallery-title h1 {
-    font-size: 34px;
-    font-weight: bold;
-    margin-bottom: 12px;
-}
-
-.gallery-title p {
-    font-size: 16px;
-    color: #666;
-}
-
-
-
-#gallery {
-    display: block;
-    width: 100%;
-}
-
-.region-section {
-    max-width: 1200px;
-    margin: 65px auto;
-    padding: 0 24px;
-}
-
-.region-title {
-    font-size: 26px;
-    font-weight: bold;
-    margin-bottom: 30px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid #333;
-}
-
-
-
-.gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 35px 25px;
-}
-
-.card {
-    min-width: 0;
-    overflow: hidden;
-    background-color: #fff;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-}
-
-.card img {
-    display: block;
-    width: 100%;
-    height: 220px;
-    padding: 10px;
-    object-fit: contain;
-    background-color: #f7f7f7;
-}
-
-.card h2 {
-    font-size: 16px;
-    font-weight: bold;
-    line-height: 1.5;
-    padding: 15px 15px 5px;
-}
-
-.card p {
-    font-size: 13px;
-    color: #888;
-    padding: 0 15px 15px;
-}
-
-
-
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 30px 20px;
-    overflow-y: auto;
-    background-color: rgba(0, 0, 0, 0.75);
-    align-items: center;
-    justify-content: center;
-}
-
-.modal-content {
-    position: relative;
-    width: 100%;
-    max-width: 900px;
-    max-height: 90vh;
-    padding: 35px;
-    overflow-y: auto;
-    background-color: #fff;
-    border-radius: 10px;
-}
-
-.modal-close {
-    position: absolute;
-    top: 10px;
-    right: 18px;
-    z-index: 10;
-    width: 40px;
-    height: 40px;
-    border: none;
-    background: transparent;
-    color: #333;
-    font-size: 32px;
-    cursor: pointer;
-}
-
-.modal-images {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 25px;
-    margin-bottom: 25px;
-}
-
-.modal-images img {
-    display: block;
-    max-width: 48%;
-    max-height: 400px;
-    object-fit: contain;
-}
-
-.map-container {
-    width: 100%;
-    height: 350px;
-    margin-top: 20px;
-    overflow: hidden;
-    border-radius: 8px;
-}
-
-.map-container iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
-
-
-
-footer {
-    width: 100%;
-    height: 60px;
-    margin-top: 80px;
-    background-color: #f5f5f5;
-}
-
-/* タブレット */
-
-@media (max-width: 900px) {
-    .gallery-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 25px 18px;
+    if (!gallery) {
+        console.error("ギャラリーが見つかりません");
+        return;
     }
 
-    .card img {
-        height: 200px;
+    const cards = Array.from(gallery.querySelectorAll(".card"));
+    const itemsPerPage = 4;
+
+    let currentCategory = "all";
+    let currentPage = 1;
+
+    function getFilteredCards() {
+        return cards.filter(card => {
+            return currentCategory === "all" ||
+                card.classList.contains(currentCategory);
+        });
     }
 
-    .header {
-        padding: 0 4%;
+    function renderGallery() {
+        const filteredCards = getFilteredCards();
+        const totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+        if (totalPages === 0) {
+            currentPage = 1;
+        } else if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        cards.forEach(card => {
+            card.classList.add("hide");
+        });
+
+        filteredCards.slice(start, end).forEach(card => {
+            card.classList.remove("hide");
+        });
+
+        renderPagination(totalPages);
     }
 
-    .nav {
-        gap: 20px;
-    }
-}
+    function renderPagination(totalPages) {
+        if (!pagination) return;
 
+        pagination.innerHTML = "";
 
-@media (max-width: 600px) {
-    .header {
-        height: auto;
-        min-height: 85px;
-        padding: 15px 20px;
-        flex-direction: column;
-        gap: 10px;
-    }
+        if (totalPages <= 1) return;
 
-    .logo {
-        font-size: 20px;
-    }
+        const prevButton = document.createElement("button");
+        prevButton.textContent = "前へ";
+        prevButton.disabled = currentPage === 1;
 
-    .nav {
-        width: 100%;
-        justify-content: center;
-        gap: 22px;
-    }
+        prevButton.addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderGallery();
+            }
+        });
 
-    .nav-link {
-        font-size: 13px;
-    }
+        pagination.appendChild(prevButton);
 
-    .gallery-title {
-        margin-top: 35px;
-        padding: 0 16px;
-    }
+        for (let i = 1; i <= totalPages; i++) {
+            const pageButton = document.createElement("button");
+            pageButton.textContent = i;
 
-    .gallery-title h1 {
-        font-size: 28px;
-    }
+            if (i === currentPage) {
+                pageButton.classList.add("active");
+            }
 
-    .gallery-title p {
-        font-size: 14px;
-    }
+            pageButton.addEventListener("click", () => {
+                currentPage = i;
+                renderGallery();
+            });
 
-    .region-section {
-        margin: 45px auto;
-        padding: 0 16px;
-    }
+            pagination.appendChild(pageButton);
+        }
 
-    .region-title {
-        font-size: 22px;
-        margin-bottom: 20px;
+        const nextButton = document.createElement("button");
+        nextButton.textContent = "次へ";
+        nextButton.disabled = currentPage === totalPages;
+
+        nextButton.addEventListener("click", () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderGallery();
+            }
+        });
+
+        pagination.appendChild(nextButton);
     }
 
-    .gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px 12px;
+    function filterGallery(category) {
+        currentCategory = category;
+        currentPage = 1;
+
+        filterButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.category === category
+            );
+        });
+
+        renderGallery();
     }
 
-    .card img {
-        height: 150px;
-        padding: 7px;
+    filterButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            filterGallery(button.dataset.category);
+        });
+    });
+
+    window.filterGallery = filterGallery;
+
+    function isValidImage(img) {
+        if (!img) return false;
+
+        const src = img.getAttribute("src");
+
+        return Boolean(
+            src &&
+            src.trim() !== "" &&
+            !src.endsWith("/.jpg") &&
+            !src.endsWith("/.png")
+        );
     }
 
-    .card h2 {
-        font-size: 13px;
-        padding: 10px 9px 4px;
+    function openModal(img) {
+        if (!modal || !modalImg || !modalImg2 ||
+            !mapContainer || !googleMap) return;
+
+        modalImg.src = img.src;
+        modalImg.alt = img.alt || "選択した店舗の画像";
+        modalImg.style.display = "block";
+
+        const secondImage = img.dataset.secondImage;
+
+        if (secondImage && secondImage.trim() !== "") {
+            modalImg2.src = secondImage;
+            modalImg2.alt = (img.alt || "店舗") + "の別画像";
+            modalImg2.style.display = "block";
+
+            modalImg2.onerror = () => {
+                console.error("2枚目の画像を読み込めません:", secondImage);
+                modalImg2.removeAttribute("src");
+                modalImg2.alt = "";
+                modalImg2.style.display = "none";
+            };
+        } else {
+            modalImg2.removeAttribute("src");
+            modalImg2.alt = "";
+            modalImg2.style.display = "none";
+            modalImg2.onerror = null;
+        }
+
+        const lat = img.dataset.lat;
+        const lng = img.dataset.lng;
+
+        if (
+            lat &&
+            lng &&
+            lat.trim() !== "" &&
+            lng.trim() !== "" &&
+            Number.isFinite(Number(lat)) &&
+            Number.isFinite(Number(lng))
+        ) {
+            googleMap.src =
+                `https://maps.google.com/maps?q=${encodeURIComponent(
+                    lat + "," + lng
+                )}&z=16&output=embed`;
+
+            mapContainer.style.display = "block";
+        } else {
+            googleMap.removeAttribute("src");
+            mapContainer.style.display = "none";
+        }
+
+        modal.classList.add("show");
+        document.body.style.overflow = "hidden";
     }
 
-    .card p {
-        font-size: 11px;
-        padding: 0 9px 10px;
+    function closeModal() {
+        if (!modal) return;
+
+        modal.classList.remove("show");
+        document.body.style.overflow = "";
+
+        if (modalImg) {
+            modalImg.removeAttribute("src");
+            modalImg.alt = "";
+            modalImg.style.display = "block";
+        }
+
+        if (modalImg2) {
+            modalImg2.removeAttribute("src");
+            modalImg2.alt = "";
+            modalImg2.style.display = "none";
+            modalImg2.onerror = null;
+        }
+
+        if (googleMap) {
+            googleMap.removeAttribute("src");
+        }
+
+        if (mapContainer) {
+            mapContainer.style.display = "none";
+        }
     }
 
-    .modal {
-        padding: 15px 10px;
+    gallery.addEventListener("click", event => {
+        const img = event.target.closest(".card img");
+
+        if (!img || !isValidImage(img)) return;
+
+        const clickedCard = img.closest(".card");
+
+        if (!clickedCard || clickedCard.classList.contains("hide")) {
+            return;
+        }
+
+        openModal(img);
+    });
+
+    if (modalClose) {
+        modalClose.addEventListener("click", event => {
+            event.stopPropagation();
+            closeModal();
+        });
     }
 
-    .modal-content {
-        padding: 40px 15px 20px;
+    if (modal) {
+        modal.addEventListener("click", event => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
     }
 
-    .modal-images {
-        flex-direction: column;
-        gap: 15px;
-    }
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            modal &&
+            modal.classList.contains("show")
+        ) {
+            closeModal();
+        }
+    });
 
-    .modal-images img {
-        max-width: 100%;
-        max-height: 300px;
-    }
-
-    .map-container {
-        height: 250px;
-    }
-}
-
-/* モーダル表示 */
-
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    width: 100%;
-    height: 100%;
-    padding: 30px 20px;
-    overflow-y: auto;
-    background-color: rgba(0, 0, 0, 0.75);
-    align-items: flex-start;
-    justify-content: center;
-}
-
-.modal.show {
-    display: flex;
-}
-
-.modal-content {
-    position: relative;
-    width: 100%;
-    max-width: 900px;
-    margin: auto;
-    padding: 45px 35px 35px;
-    background-color: #fff;
-    border-radius: 10px;
-    overflow: visible;
-}
-
-.modal-images {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 25px;
-    margin-bottom: 25px;
-}
-
-.modal-images img {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    max-height: 500px;
-    object-fit: contain;
-}
-
-.map-container {
-    width: 100%;
-    height: 350px;
-    margin-top: 20px;
-    overflow: hidden;
-    border-radius: 8px;
-}
-
-.map-container iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
-
-.modal-close {
-    position: absolute;
-    top: 8px;
-    right: 15px;
-    z-index: 10;
-    width: 40px;
-    height: 40px;
-    border: none;
-    background: transparent;
-    color: #333;
-    font-size: 32px;
-    cursor: pointer;
-}
-
-@media (max-width: 600px) {
-    .modal {
-        padding: 15px 10px;
-    }
-
-    .modal-content {
-        padding: 45px 15px 20px;
-    }
-
-    .modal-images {
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .modal-images img {
-        max-height: 350px;
-    }
-
-    .map-container {
-        height: 250px;
-    }
-}
+    renderGallery();
+});
