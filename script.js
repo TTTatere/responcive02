@@ -1,7 +1,5 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    console.log("JS読み込み成功");
-
     const gallery = document.getElementById("gallery");
     const modal = document.getElementById("modal");
     const modalImg = document.getElementById("modalImg");
@@ -12,10 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const pagination = document.getElementById("pagination");
     const filterButtons = document.querySelectorAll(".filter-btn");
 
-    if (!gallery) {
-        console.error("ギャラリーが見つかりません");
-        return;
-    }
+    if (!gallery) return;
 
     const cards = Array.from(gallery.querySelectorAll(".card"));
     const itemsPerPage = 4;
@@ -24,28 +19,22 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentPage = 1;
 
     function getFilteredCards() {
-        return cards.filter(card => {
-            return currentCategory === "all" ||
-                card.classList.contains(currentCategory);
-        });
+        return cards.filter(card =>
+            currentCategory === "all" ||
+            card.classList.contains(currentCategory)
+        );
     }
 
     function renderGallery() {
         const filteredCards = getFilteredCards();
         const totalPages = Math.ceil(filteredCards.length / itemsPerPage);
 
-        if (totalPages === 0) {
-            currentPage = 1;
-        } else if (currentPage > totalPages) {
-            currentPage = totalPages;
-        }
+        currentPage = Math.min(currentPage, Math.max(totalPages, 1));
 
         const start = (currentPage - 1) * itemsPerPage;
         const end = start + itemsPerPage;
 
-        cards.forEach(card => {
-            card.classList.add("hide");
-        });
+        cards.forEach(card => card.classList.add("hide"));
 
         filteredCards.slice(start, end).forEach(card => {
             card.classList.remove("hide");
@@ -61,47 +50,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (totalPages <= 1) return;
 
-        const prevButton = document.createElement("button");
-        prevButton.textContent = "前へ";
-        prevButton.disabled = currentPage === 1;
+        function createButton(label, page, disabled = false, active = false) {
+            const button = document.createElement("button");
+            button.textContent = label;
+            button.disabled = disabled;
 
-        prevButton.addEventListener("click", () => {
-            if (currentPage > 1) {
-                currentPage--;
-                renderGallery();
-            }
-        });
+            if (active) button.classList.add("active");
 
-        pagination.appendChild(prevButton);
-
-        for (let i = 1; i <= totalPages; i++) {
-            const pageButton = document.createElement("button");
-            pageButton.textContent = i;
-
-            if (i === currentPage) {
-                pageButton.classList.add("active");
-            }
-
-            pageButton.addEventListener("click", () => {
-                currentPage = i;
+            button.addEventListener("click", () => {
+                currentPage = page;
                 renderGallery();
             });
 
-            pagination.appendChild(pageButton);
+            pagination.appendChild(button);
         }
 
-        const nextButton = document.createElement("button");
-        nextButton.textContent = "次へ";
-        nextButton.disabled = currentPage === totalPages;
+        createButton("前へ", currentPage - 1, currentPage === 1);
 
-        nextButton.addEventListener("click", () => {
-            if (currentPage < totalPages) {
-                currentPage++;
-                renderGallery();
-            }
-        });
+        for (let page = 1; page <= totalPages; page++) {
+            createButton(
+                String(page),
+                page,
+                false,
+                page === currentPage
+            );
+        }
 
-        pagination.appendChild(nextButton);
+        createButton("次へ", currentPage + 1, currentPage === totalPages);
     }
 
     function filterGallery(category) {
@@ -127,9 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.filterGallery = filterGallery;
 
     function isValidImage(img) {
-        if (!img) return false;
-
-        const src = img.getAttribute("src");
+        const src = img?.getAttribute("src");
 
         return Boolean(
             src &&
@@ -155,7 +128,6 @@ document.addEventListener("DOMContentLoaded", () => {
             modalImg2.style.display = "block";
 
             modalImg2.onerror = () => {
-                console.error("2枚目の画像を読み込めません:", secondImage);
                 modalImg2.removeAttribute("src");
                 modalImg2.alt = "";
                 modalImg2.style.display = "none";
@@ -212,13 +184,8 @@ document.addEventListener("DOMContentLoaded", () => {
             modalImg2.onerror = null;
         }
 
-        if (googleMap) {
-            googleMap.removeAttribute("src");
-        }
-
-        if (mapContainer) {
-            mapContainer.style.display = "none";
-        }
+        if (googleMap) googleMap.removeAttribute("src");
+        if (mapContainer) mapContainer.style.display = "none";
     }
 
     gallery.addEventListener("click", event => {
@@ -226,11 +193,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!img || !isValidImage(img)) return;
 
-        const clickedCard = img.closest(".card");
+        const card = img.closest(".card");
 
-        if (!clickedCard || clickedCard.classList.contains("hide")) {
-            return;
-        }
+        if (!card || card.classList.contains("hide")) return;
 
         openModal(img);
     });
@@ -244,17 +209,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (modal) {
         modal.addEventListener("click", event => {
-            if (event.target === modal) {
-                closeModal();
-            }
+            if (event.target === modal) closeModal();
         });
     }
 
     document.addEventListener("keydown", event => {
         if (
             event.key === "Escape" &&
-            modal &&
-            modal.classList.contains("show")
+            modal?.classList.contains("show")
         ) {
             closeModal();
         }
