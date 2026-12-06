@@ -1,7 +1,99 @@
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    color: #333;
+    background-color: #fff;
+    line-height: 1.7;
+}
+
+/* ヘッダー */
+
+.header {
+    width: 100%;
+    height: 90px;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    color: #333;
+    font-size: 23px;
+    font-weight: bold;
+    text-decoration: none;
+    letter-spacing: 1px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+}
+
+.nav-link {
+    color: #555;
+    font-size: 15px;
+    text-decoration: none;
+    padding: 8px 0;
+    transition: color 0.3s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #b85b5b;
+}
+
+.nav-link.active {
+    border-bottom: 2px solid #b85b5b;
+}
+
+/* メイン */
+
+main {
+    min-height: 70vh;
+}
+
+/* ギャラリータイトル */
+
+.gallery-title {
+    max-width: 1200px;
+    margin: 55px auto 0;
+    padding: 0 24px;
+}
+
+.gallery-title h1 {
+    font-size: 34px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.gallery-title p {
+    font-size: 16px;
+    color: #666;
+}
+
+/* 地域別セクション */
+
+#gallery {
+    display: block;
+    width: 100%;
+}
+
 .region-section {
     max-width: 1200px;
-    margin: 60px auto;
+    margin: 65px auto;
     padding: 0 24px;
 }
 
@@ -13,28 +105,238 @@
     border-bottom: 2px solid #333;
 }
 
+/* キャラクター一覧 */
+
 .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 30px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 35px 25px;
 }
 
-.region-section .card {
+.card {
+    min-width: 0;
+    overflow: hidden;
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+.card img {
+    display: block;
+    width: 100%;
+    height: 220px;
+    padding: 10px;
+    object-fit: contain;
+    background-color: #f7f7f7;
+}
+
+.card h2 {
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.5;
+    padding: 15px 15px 5px;
+}
+
+.card p {
+    font-size: 13px;
+    color: #888;
+    padding: 0 15px 15px;
+}
+
+/* モーダル */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 30px 20px;
+    overflow-y: auto;
+    background-color: rgba(0, 0, 0, 0.75);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    padding: 35px;
+    overflow-y: auto;
+    background-color: #fff;
+    border-radius: 10px;
+}
+
+.modal-close {
+    position: absolute;
+    top: 10px;
+    right: 18px;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: #333;
+    font-size: 32px;
     cursor: pointer;
 }
 
+.modal-images {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.modal-images img {
+    display: block;
+    max-width: 48%;
+    max-height: 400px;
+    object-fit: contain;
+}
+
+.map-container {
+    width: 100%;
+    height: 350px;
+    margin-top: 20px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* フッター */
+
+footer {
+    width: 100%;
+    height: 60px;
+    margin-top: 80px;
+    background-color: #f5f5f5;
+}
+
+/* タブレット */
+
+@media (max-width: 900px) {
+    .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 25px 18px;
+    }
+
+    .card img {
+        height: 200px;
+    }
+
+    .header {
+        padding: 0 4%;
+    }
+
+    .nav {
+        gap: 20px;
+    }
+}
+
+/* スマートフォン */
+
 @media (max-width: 600px) {
-    .region-section {
+    .header {
+        height: auto;
+        min-height: 85px;
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .nav {
+        width: 100%;
+        justify-content: center;
+        gap: 22px;
+    }
+
+    .nav-link {
+        font-size: 13px;
+    }
+
+    .gallery-title {
+        margin-top: 35px;
         padding: 0 16px;
-        margin: 40px auto;
+    }
+
+    .gallery-title h1 {
+        font-size: 28px;
+    }
+
+    .gallery-title p {
+        font-size: 14px;
+    }
+
+    .region-section {
+        margin: 45px auto;
+        padding: 0 16px;
     }
 
     .region-title {
         font-size: 22px;
+        margin-bottom: 20px;
     }
 
     .gallery-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
+        gap: 18px 12px;
+    }
+
+    .card img {
+        height: 150px;
+        padding: 7px;
+    }
+
+    .card h2 {
+        font-size: 13px;
+        padding: 10px 9px 4px;
+    }
+
+    .card p {
+        font-size: 11px;
+        padding: 0 9px 10px;
+    }
+
+    .modal {
+        padding: 15px 10px;
+    }
+
+    .modal-content {
+        padding: 40px 15px 20px;
+    }
+
+    .modal-images {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .modal-images img {
+        max-width: 100%;
+        max-height: 300px;
+    }
+
+    .map-container {
+        height: 250px;
     }
 }
