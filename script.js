@@ -32,8 +32,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         regionSections.forEach(section => {
-            const visibleCards = section.querySelectorAll(".card:not(.hide)");
-            section.classList.toggle("section-hidden", visibleCards.length === 0);
+            const visibleCards = Array.from(
+                section.querySelectorAll(".card")
+            ).filter(card => !card.classList.contains("hide"));
+
+            section.classList.toggle(
+                "section-hidden",
+                visibleCards.length === 0
+            );
         });
     }
 
